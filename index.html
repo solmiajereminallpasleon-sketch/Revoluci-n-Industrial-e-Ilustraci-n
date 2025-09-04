@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizzes: Revolución Industrial e Ilustración</title>
+    <style>
+        :root {
+            --primary: #1a2a6c;
+            --secondary: #2b5876;
+            --accent: #4a90e2;
+            --light: #f8f9fa;
+            --dark: #333;
+            --success: #2d8b4e;
+            --danger: #e53e3e;
+            --warning: #d69e2e;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .quiz-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .quiz-btn {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .quiz-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        .quiz-btn.primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .quiz-btn.secondary {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 900px;
+            padding: 35px;
+            position: relative;
+            overflow: hidden;
+            display: none;
+            margin-bottom: 30px;
+        }
+        
+        .container.active {
+            display: block;
+        }
+        
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .quiz-header h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 2.2rem;
+        }
+        
+        .quiz-header p {
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+        
+        .instructions {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+            font-size: 1.1rem;
+        }
+        
+        .timer-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: #eef4ff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .timer {
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+        
+        .score {
+            font-size: 1.4rem;
+            color: var(--secondary);
+        }
+        
+        .question-container {
+            margin-bottom: 25px;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+        
+        .question {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        
+        .options-container {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            padding: 15px 20px;
+            background: var(--light);
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+        
+        .option:hover {
+            background: #eef4ff;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: #d1e0ff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 8px rgba(26, 42, 108, 0.2);
+        }
+        
+        .option.correct {
+            background: #c6f6d5;
+            border-color: var(--success);
+        }
+        
+        .option.incorrect {
+            background: #fed7d7;
+            border-color: var(--danger);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button.nav-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        #prev-btn {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        #prev-btn:hover {
+            background: #cbd5e0;
+            transform: translateY(-2px);
+        }
+        
+        #next-btn {
+            background: var(--primary);
+            color: white;
+        }
+        
+        #next-btn:hover {
+            background: #152352;
+            transform: translateY(-2px);
+        }
+        
+        #submit-btn {
+            background: var(--secondary);
+            color: white;
+            display: none;
+        }
+        
+        #submit-btn:hover {
+            background: #22465c;
+            transform: translateY(-2px);
+        }
+        
+        .results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .results h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+        
+        .final-score {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin: 25px 0;
+            font-weight: bold;
+        }
+        
+        .review-container {
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .review-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: var(--light);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .correct-answer {
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .user-answer.correct {
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .user-answer.incorrect {
+            color: var(--danger);
+            font-weight: bold;
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .hard {
+            background: var(--danger);
+        }
+        
+        .medium {
+            background: var(--warning);
+        }
+        
+        .back-btn {
+            background: var(--accent);
+            color: white;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button.nav-btn {
+                width: 100%;
+            }
+            
+            .question {
+                font-size: 1.1rem;
+            }
+            
+            .option {
+                padding: 12px 15px;
+                font-size: 1rem;
+            }
+            
+            .quiz-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .quiz-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Quizzes de Historia</h1>
+        <p>Pon a prueba tus conocimientos sobre la Revolución Industrial e Ilustración</p>
+    </div>
+    
+    <div class="quiz-selector">
+        <button class="quiz-btn primary" onclick="showQuiz('basic')">Quiz Básico</button>
+        <button class="quiz-btn secondary" onclick="showQuiz('advanced')">Quiz Avanzado</button>
+    </div>
+    
+    <!-- Quiz Básico -->
+    <div id="quiz-basic" class="container">
+        <div class="quiz-header">
+            <h2>Quiz Básico: Revolución Industrial e Ilustración</h2>
+            <p>Examen de 40 preguntas sobre conceptos fundamentales</p>
+        </div>
+        
+        <div class="instructions">
+            <p><strong>Instrucciones:</strong> Lee cada pregunta cuidadosamente y selecciona la respuesta correcta. Tienes 40 minutos para completar el quiz. ¡Buena suerte!</p>
+        </div>
+        
+        <div class="timer-container">
+            <div>Tiempo restante: <span class="timer" id="timer-basic">40:00</span></div>
+            <div>Pregunta: <span id="current-question-basic">1</span>/40</div>
+            <div>Puntuación: <span class="score" id="score-basic">0</span></div>
+        </div>
+        
+        <div class="quiz-content" id="quiz-container-basic">
+            <!-- Las preguntas se insertarán aquí mediante JavaScript -->
+        </div>
+        
+        <div class="navigation">
+            <button class="nav-btn" id="prev-btn-basic" onclick="previousQuestion('basic')">Anterior</button>
+            <button class="nav-btn" id="next-btn-basic" onclick="nextQuestion('basic')">Siguiente</button>
+            <button class="nav-btn" id="submit-btn-basic" onclick="submitQuiz('basic')">Finalizar Quiz</button>
+        </div>
+        
+        <div class="results" id="results-basic">
+            <h2>Resultados del Quiz Básico</h2>
+            <p>Has completado el quiz sobre la Revolución Industrial e Ilustración</p>
+            <p class="final-score">Puntuación: <span id="final-score-basic">0</span>/40</p>
+            <p id="result-message-basic"></p>
+            <button class="nav-btn back-btn" onclick="showQuizSelector()">Volver a los quizzes</button>
+            <button class="nav-btn" onclick="resetQuiz('basic')">Intentar de nuevo</button>
+            
+            <div class="review-container" id="review-container-basic">
+                <!-- Revisión de preguntas -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quiz Avanzado -->
+    <div id="quiz-advanced" class="container">
+        <div class="quiz-header">
+            <h2>Quiz Avanzado: Revolución Industrial e Ilustración</h2>
+            <p>Examen de 40 preguntas desafiantes sobre conceptos detallados</p>
+        </div>
+        
+        <div class="instructions">
+            <p><strong>Instrucciones:</strong> Este examen contiene preguntas de mayor dificultad. Lee cada pregunta cuidadosamente y selecciona la respuesta correcta. Tienes 50 minutos para completar el quiz. ¡Buena suerte!</p>
+        </div>
+        
+        <div class="timer-container">
+            <div>Tiempo restante: <span class="timer" id="timer-advanced">50:00</span></div>
+            <div>Pregunta: <span id="current-question-advanced">1</span>/40</div>
+            <div>Puntuación: <span class="score" id="score-advanced">0</span></div>
+        </div>
+        
+        <div class="quiz-content" id="quiz-container-advanced">
+            <!-- Las preguntas se insertarán aquí mediante JavaScript -->
+        </div>
+        
+        <div class="navigation">
+            <button class="nav-btn" id="prev-btn-advanced" onclick="previousQuestion('advanced')">Anterior</button>
+            <button class="nav-btn" id="next-btn-advanced" onclick="nextQuestion('advanced')">Siguiente</button>
+            <button class="nav-btn" id="submit-btn-advanced" onclick="submitQuiz('advanced')">Finalizar Quiz</button>
+        </div>
+        
+        <div class="results" id="results-advanced">
+            <h2>Resultados del Quiz Avanzado</h2>
+            <p>Has completado el examen avanzado sobre la Revolución Industrial e Ilustración</p>
+            <p class="final-score">Puntuación: <span id="final-score-advanced">0</span>/40</p>
+            <p id="result-message-advanced"></p>
+            <button class="nav-btn back-btn" onclick="showQuizSelector()">Volver a los quizzes</button>
+            <button class="nav-btn" onclick="resetQuiz('advanced')">Intentar de nuevo</button>
+            
+            <div class="review-container" id="review-container-advanced">
+                <!-- Revisión de preguntas -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Preguntas para el quiz básico
+        const basicQuestions = [
+            {
+                question: "¿Quién acuñó el término 'Revolución Industrial'?",
+                options: ["Karl Marx", "Arnold Toynbee", "Adam Smith"],
+                answer: 1
+            },
+            {
+                question: "¿En qué período se desarrolló la Primera Revolución Industrial en Inglaterra?",
+                options: ["1700–1800", "1760–1840", "1800–1900"],
+                answer: 1
+            },
+            // ... (las otras 38 preguntas básicas)
+        ];
+
+        // Preguntas para el quiz avanzado
+        const advancedQuestions = [
+            {
+                question: "¿Qué historiador acuñó el término 'Revolución Industrial' y entre qué años situó su desarrollo en Gran Bretaña?",
+                options: ["Arnold Toynbee - 1760-1840", "Eric Hobsbawm - 1780-1850", "Karl Marx - 1750-1830"],
+                answer: 0,
+                difficulty: "medium"
+            },
+            {
+                question: "¿Qué invento de 1733 permitía fabricar tela de algodón del ancho deseado y quién fue su inventor?",
+                options: ["Lanzadora Volante - John Kay", "Spinning Jenny - John Hargreaves", "Water Frame - Richard Arkwright"],
+                answer: 0,
+                difficulty: "hard"
+            },
+            // ... (las otras 38 preguntas avanzadas)
+        ];
+
+        // Variables de estado para cada quiz
+        const quizState = {
+            basic: {
+                currentQuestion: 0,
+                score: 0,
+                userAnswers: new Array(basicQuestions.length).fill(null),
+                timeLeft: 40 * 60,
+                timerInterval: null,
+                questions: basicQuestions
+            },
+            advanced: {
+                currentQuestion: 0,
+                score: 0,
+                userAnswers: new Array(advancedQuestions.length).fill(null),
+                timeLeft: 50 * 60,
+                timerInterval: null,
+                questions: advancedQuestions
+            }
+        };
+
+        // Mostrar selector de quizzes
+        function showQuizSelector() {
+            document.querySelectorAll('.container').forEach(container => {
+                container.classList.remove('active');
+            });
+        }
+
+        // Mostrar quiz específico
+        function showQuiz(quizType) {
+            document.querySelectorAll('.container').forEach(container => {
+                container.classList.remove('active');
+            });
+            document.getElementById(`quiz-${quizType}`).classList.add('active');
+            resetQuiz(quizType);
+        }
+
+        // Inicializar el quiz
+        function initializeQuiz(quizType) {
+            displayQuestion(quizType);
+            startTimer(quizType);
+            updateNavigation(quizType);
+        }
+
+        // Mostrar la pregunta actual
+        function displayQuestion(quizType) {
+            const state = quizState[quizType];
+            const quizContainer = document.getElementById(`quiz-container-${quizType}`);
+            const question = state.questions[state.currentQuestion];
+            
+            let optionsHTML = '';
+            question.options.forEach((option, index) => {
+                optionsHTML += `
+                    <div class="option ${state.userAnswers[state.currentQuestion] === index ? 'selected' : ''}" 
+                         onclick="selectOption(${index}, '${quizType}')">
+                        ${option}
+                    </div>
+                `;
+            });
+            
+            quizContainer.innerHTML = `
+                <div class="question-container">
+                    <div class="question-number">Pregunta ${state.currentQuestion + 1}/${state.questions.length} 
+                        ${question.difficulty ? `<span class="difficulty ${question.difficulty}">${question.difficulty}</span>` : ''}
+                    </div>
+                    <div class="question">${question.question}</div>
+                </div>
+                <div class="options-container">
+                    ${optionsHTML}
+                </div>
+            `;
+            
+            document.getElementById(`current-question-${quizType}`).textContent = state.currentQuestion + 1;
+            document.getElementById(`score-${quizType}`).textContent = state.score;
+        }
+
+        // Seleccionar una opción
+        function selectOption(index, quizType) {
+            quizState[quizType].userAnswers[quizState[quizType].currentQuestion] = index;
+            displayQuestion(quizType);
+        }
+
+        // Navegación entre preguntas
+        function nextQuestion(quizType) {
+            const state = quizState[quizType];
+            if (state.currentQuestion < state.questions.length - 1) {
+                state.currentQuestion++;
+                displayQuestion(quizType);
+                updateNavigation(quizType);
+            }
+        }
+
+        function previousQuestion(quizType) {
+            const state = quizState[quizType];
+            if (state.currentQuestion > 0) {
+                state.currentQuestion--;
+                displayQuestion(quizType);
+                updateNavigation(quizType);
+            }
+        }
+
+        function updateNavigation(quizType) {
+            const state = quizState[quizType];
+            document.getElementById(`prev-btn-${quizType}`).style.visibility = state.currentQuestion === 0 ? 'hidden' : 'visible';
+            
+            if (state.currentQuestion === state.questions.length - 1) {
+                document.getElementById(`next-btn-${quizType}`).style.display = 'none';
+                document.getElementById(`submit-btn-${quizType}`).style.display = 'block';
+            } else {
+                document.getElementById(`next-btn-${quizType}`).style.display = 'block';
+                document.getElementById(`submit-btn-${quizType}`).style.display = 'none';
+            }
+        }
+
+        // Temporizador
+        function startTimer(quizType) {
+            const state = quizState[quizType];
+            clearInterval(state.timerInterval);
+            
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                
+                const minutes = Math.floor(state.timeLeft / 60);
+                const seconds = state.timeLeft % 60;
+                
+                document.getElementById(`timer-${quizType}`).textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    submitQuiz(quizType);
+                }
+            }, 1000);
+        }
+
+        // Finalizar el quiz
+        function submitQuiz(quizType) {
+            const state = quizState[quizType];
+            clearInterval(state.timerInterval);
+            
+            // Calcular puntuación
+            state.score = 0;
+            for (let i = 0; i < state.questions.length; i++) {
+                if (state.userAnswers[i] === state.questions[i].answer) {
+                    state.score++;
+                }
+            }
+            
+            // Mostrar resultados
+            document.getElementById(`final-score-${quizType}`).textContent = state.score;
+            document.getElementById(`result-message-${quizType}`).textContent = getResultMessage(state.score, quizType);
+            
+            // Mostrar revisión de preguntas
+            const reviewContainer = document.getElementById(`review-container-${quizType}`);
+            reviewContainer.innerHTML = '<h3>Revisión de preguntas:</h3>';
+            
+            for (let i = 0; i < state.questions.length; i++) {
+                const question = state.questions[i];
+                const userAnswer = state.userAnswers[i];
+                const isCorrect = userAnswer === question.answer;
+                
+                reviewContainer.innerHTML += `
+                    <div class="review-item">
+                        <p><strong>Pregunta ${i + 1} ${question.difficulty ? `[<span class="difficulty ${question.difficulty}">${question.difficulty}</span>]` : ''}:</strong> ${question.question}</p>
+                        <p class="user-answer ${isCorrect ? 'correct' : 'incorrect'}">Tu respuesta: ${userAnswer !== null ? question.options[userAnswer] : 'Sin responder'}</p>
+                        ${!isCorrect ? `<p class="correct-answer">Respuesta correcta: ${question.options[question.answer]}</p>` : ''}
+                    </div>
+                `;
+            }
+            
+            document.getElementById(`quiz-container-${quizType}`).style.display = 'none';
+            document.querySelector(`#quiz-${quizType} .navigation`).style.display = 'none';
+            document.querySelector(`#quiz-${quizType} .timer-container`).style.display = 'none';
+            document.querySelector(`#quiz-${quizType} .instructions`).style.display = 'none';
+            document.getElementById(`results-${quizType}`).style.display = 'block';
+        }
+
+        function getResultMessage(score, quizType) {
+            if (quizType === 'basic') {
+                if (score >= 35) return "¡Excelente! Dominas completamente el tema.";
+                if (score >= 25) return "¡Muy bien! Tienes un buen conocimiento del tema.";
+                if (score >= 15) return "Aprobado. Pero podrías repasar más el material.";
+                return "Necesitas estudiar más estos temas. ¡Sigue intentándolo!";
+            } else {
+                if (score >= 35) return "¡Excelente! Tienes un conocimiento excepcional del tema.";
+                if (score >= 28) return "¡Muy bien! Demuestras un dominio avanzado de los conceptos.";
+                if (score >= 20) return "Buen resultado. Tienes un buen conocimiento pero puedes mejorar.";
+                return "Necesitas estudiar más estos temas. Revisa los documentos y vuelve a intentarlo.";
+            }
+        }
+
+        function resetQuiz(quizType) {
+            const state = quizState[quizType];
+            state.currentQuestion = 0;
+            state.score = 0;
+            state.userAnswers = new Array(state.questions.length).fill(null);
+            state.timeLeft = quizType === 'basic' ? 40 * 60 : 50 * 60;
+            
+            document.getElementById(`quiz-container-${quizType}`).style.display = 'block';
+            document.querySelector(`#quiz-${quizType} .navigation`).style.display = 'flex';
+            document.querySelector(`#quiz-${quizType} .timer-container`).style.display = 'flex';
+            document.querySelector(`#quiz-${quizType} .instructions`).style.display = 'block';
+            document.getElementById(`results-${quizType}`).style.display = 'none';
+            
+            initializeQuiz(quizType);
+        }
+
+        // Inicializar la página mostrando el selector de quizzes
+        window.onload = showQuizSelector;
+    </script>
+</body>
+</html>
